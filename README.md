@@ -17,14 +17,5 @@ A full-featured restaurant management web app built with Ruby (stdlib `WEBrick` 
 - Ruby 3.x
 - `sqlite3` gem (and system sqlite3)
 
-## Run
-```bash
-cd /home/mila/projects/restaurant_management
-ruby app.rb
-```
-Then open http://localhost:4567
-
-Optional: `PORT=8080 ruby app.rb`
-
 ## Data
 SQLite database is created automatically at `data/restaurant.db` with seed data on first run.
