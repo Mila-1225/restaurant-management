@@ -1,0 +1,39 @@
+<div class="page-actions">
+  <div></div>
+  <a class="btn btn-primary" href="/orders/new">+ New Order</a>
+</div>
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">All Orders</h2>
+      <p class="card-sub">Track dine-in, takeaway, and delivery orders</p>
+    </div>
+  </div>
+  <% if orders.empty? %>
+    <div class="empty">No orders yet. <a href="/orders/new">Create the first order</a>.</div>
+  <% else %>
+    <table class="table">
+      <thead><tr><th>#</th><th>Type</th><th>Table</th><th>Customer</th><th>Staff</th><th>Status</th><th>Total</th><th>Created</th><th class="right">Actions</th></tr></thead>
+      <tbody>
+        <% orders.each do |o| %>
+          <tr>
+            <td class="mono strong">#<%= o["id"] %></td>
+            <td><span class="muted"><%= h(o["order_type"].to_s.gsub('_',' ')) %></span></td>
+            <td><%= h(o["table_name"] || "—") %></td>
+            <td><%= h(o["customer_name"] || "Walk-in") %></td>
+            <td class="muted"><%= h(o["staff_name"] || "—") %></td>
+            <td><span class="badge badge-<%= h(o["status"]) %>"><%= h(o["status"]) %></span></td>
+            <td class="mono"><%= money(o["total"]) %></td>
+            <td class="muted mono"><%= h(o["created_at"].to_s[0,16]) %></td>
+            <td class="right actions">
+              <a class="btn btn-xs btn-ghost" href="/orders/<%= o["id"] %>">Open</a>
+              <form method="post" action="/orders/<%= o["id"] %>/delete" class="inline" onsubmit="return confirm('Delete order #<%= o["id"] %>?')">
+                <button class="btn btn-xs btn-danger" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>

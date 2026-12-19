@@ -1,0 +1,36 @@
+<div class="page-actions"><a class="btn btn-ghost" href="/staff">← Back to Staff</a></div>
+<div class="card narrow">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Edit Staff Member</h2>
+      <p class="card-sub">Update role and contact info.</p>
+    </div>
+  </div>
+  <form method="post" action="/staff/<%= member["id"] %>" class="form">
+    <div class="field">
+      <label>Name *</label>
+      <input type="text" name="name" value="<%= h(member["name"]) %>" required>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Role</label>
+        <select name="role">
+          <% %w[manager server chef cashier host].each do |r| %>
+            <option value="<%= r %>" <%= 'selected' if member["role"] == r %>><%= r %></option>
+          <% end %>
+        </select>
+      </div>
+      <div class="field">
+        <label>Phone</label>
+        <input type="text" name="phone" maxlength="10" pattern="[0-9]{10}" title="Enter a 10-digit phone number" value="<%= h(member["phone"]) %>">
+      </div>
+    </div>
+    <div class="field">
+      <label class="check"><input type="checkbox" <%= 'checked' if member["active"].to_i == 1 %> onchange="this.nextElementSibling.value=this.checked?'1':'0'"><input type="hidden" name="active" value="<%= member["active"].to_i == 1 ? '1' : '0' %>"> Active</label>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="/staff">Cancel</a>
+      <button class="btn btn-primary" type="submit">Save Changes</button>
+    </div>
+  </form>
+</div>

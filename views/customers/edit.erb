@@ -1,0 +1,33 @@
+<div class="page-actions"><a class="btn btn-ghost" href="/customers">← Back to Customers</a></div>
+<div class="card narrow">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Edit Customer</h2>
+      <p class="card-sub">Update guest details.</p>
+    </div>
+  </div>
+  <form method="post" action="/customers/<%= customer["id"] %>" class="form">
+    <div class="field">
+      <label>Name *</label>
+      <input type="text" name="name" value="<%= h(customer["name"]) %>" required>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Phone</label>
+        <input type="text" name="phone" maxlength="10" pattern="[0-9]{10}" title="Enter a 10-digit phone number" value="<%= h(customer["phone"]) %>">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" name="email" value="<%= h(customer["email"]) %>">
+      </div>
+    </div>
+    <div class="field">
+      <label>Notes</label>
+      <textarea name="notes" rows="3"><%= h(customer["notes"]) %></textarea>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="/customers">Cancel</a>
+      <button class="btn btn-primary" type="submit">Save Changes</button>
+    </div>
+  </form>
+</div>

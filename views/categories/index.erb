@@ -1,0 +1,65 @@
+<div class="page-actions">
+  <a class="btn btn-ghost" href="/menu">← Back to Menu</a>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Categories</h2>
+        <p class="card-sub">Organize your menu</p>
+      </div>
+    </div>
+    <% if categories.empty? %>
+      <div class="empty small">No categories yet.</div>
+    <% else %>
+      <table class="table">
+        <thead><tr><th>Name</th><th>Description</th><th class="right">Actions</th></tr></thead>
+        <tbody>
+          <% categories.each do |c| %>
+            <tr>
+              <td class="strong"><%= h(c["name"]) %></td>
+              <td class="muted"><%= h(c["description"]) %></td>
+              <td class="right actions">
+                <details class="inline-details">
+                  <summary class="btn btn-xs btn-ghost">Edit</summary>
+                  <div class="inline-edit">
+                    <form method="post" action="/categories/<%= c["id"] %>" class="form compact">
+                      <input type="text" name="name" value="<%= h(c["name"]) %>" required>
+                      <input type="text" name="description" value="<%= h(c["description"]) %>" placeholder="Description">
+                      <button class="btn btn-xs btn-primary" type="submit">Save</button>
+                    </form>
+                  </div>
+                </details>
+                <form method="post" action="/categories/<%= c["id"] %>/delete" class="inline" onsubmit="return confirm('Delete this category? Items will become uncategorized.')">
+                  <button class="btn btn-xs btn-danger" type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Add Category</h2>
+        <p class="card-sub">Create a new menu group</p>
+      </div>
+    </div>
+    <form method="post" action="/categories" class="form">
+      <div class="field">
+        <label>Name *</label>
+        <input type="text" name="name" required placeholder="e.g. Starters">
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <input type="text" name="description" placeholder="Optional description">
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Add Category</button>
+      </div>
+    </form>
+  </div>
+</div>

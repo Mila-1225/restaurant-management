@@ -1,0 +1,92 @@
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Tables</h2>
+        <p class="card-sub">Floor layout and availability</p>
+      </div>
+    </div>
+    <% if tables.empty? %>
+      <div class="empty small">No tables configured.</div>
+    <% else %>
+      <table class="table">
+        <thead><tr><th>Name</th><th>Seats</th><th>Status</th><th>Notes</th><th class="right">Actions</th></tr></thead>
+        <tbody>
+          <% tables.each do |t| %>
+            <tr>
+              <td class="strong"><%= h(t["name"]) %></td>
+              <td class="mono"><%= h(t["seats"]) %></td>
+              <td>
+                <form method="post" action="/tables/<%= t["id"] %>/status" class="inline">
+                  <select name="status" class="select-sm" onchange="this.form.submit()">
+                    <% %w[available occupied reserved].each do |s| %>
+                      <option value="<%= s %>" <%= 'selected' if t["status"] == s %>><%= s %></option>
+                    <% end %>
+                  </select>
+                </form>
+              </td>
+              <td class="muted"><%= h(t["notes"]) %></td>
+              <td class="right actions">
+                <details class="inline-details">
+                  <summary class="btn btn-xs btn-ghost">Edit</summary>
+                  <div class="inline-edit">
+                    <form method="post" action="/tables/<%= t["id"] %>" class="form compact">
+                      <input type="text" name="name" value="<%= h(t["name"]) %>" required>
+                      <input type="number" name="seats" value="<%= h(t["seats"]) %>" min="1" style="width:80px">
+                      <select name="status">
+                        <% %w[available occupied reserved].each do |s| %>
+                          <option value="<%= s %>" <%= 'selected' if t["status"] == s %>><%= s %></option>
+                        <% end %>
+                      </select>
+                      <input type="text" name="notes" value="<%= h(t["notes"]) %>" placeholder="Notes">
+                      <button class="btn btn-xs btn-primary" type="submit">Save</button>
+                    </form>
+                  </div>
+                </details>
+                <form method="post" action="/tables/<%= t["id"] %>/delete" class="inline" onsubmit="return confirm('Delete this table?')">
+                  <button class="btn btn-xs btn-danger" type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Add Table</h2>
+        <p class="card-sub">Add a table to the floor</p>
+      </div>
+    </div>
+    <form method="post" action="/tables" class="form">
+      <div class="form-row">
+        <div class="field">
+          <label>Name *</label>
+          <input type="text" name="name" required placeholder="e.g. T7">
+        </div>
+        <div class="field">
+          <label>Seats</label>
+          <input type="number" name="seats" min="1" value="4">
+        </div>
+      </div>
+      <div class="field">
+        <label>Status</label>
+        <select name="status">
+          <option value="available">available</option>
+          <option value="occupied">occupied</option>
+          <option value="reserved">reserved</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Notes</label>
+        <input type="text" name="notes" placeholder="Optional notes">
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Add Table</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,94 @@
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Revenue Today</div>
+    <div class="stat-value"><%= money(summary["revenue_today"]) %></div>
+    <div class="stat-meta">Paid orders today</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Orders Today</div>
+    <div class="stat-value"><%= summary["orders_today"] %></div>
+    <div class="stat-meta"><%= summary["open_orders"] %> currently open</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Reservations Today</div>
+    <div class="stat-value"><%= summary["reservations_today"] %></div>
+    <div class="stat-meta">Booked or seated</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Revenue</div>
+    <div class="stat-value"><%= money(summary["total_revenue"]) %></div>
+    <div class="stat-meta">All-time paid</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Recent Orders</h2>
+        <p class="card-sub">Latest activity across the floor</p>
+      </div>
+      <a class="btn btn-ghost" href="/orders">View all</a>
+    </div>
+    <% if recent.empty? %>
+      <div class="empty small">No orders yet. <a href="/orders/new">Create one</a>.</div>
+    <% else %>
+      <table class="table">
+        <thead><tr><th>#</th><th>Table</th><th>Customer</th><th>Status</th><th>Total</th><th></th></tr></thead>
+        <tbody>
+          <% recent.each do |o| %>
+            <tr>
+              <td class="mono">#<%= o["id"] %></td>
+              <td><%= h(o["table_name"] || "—") %></td>
+              <td><%= h(o["customer_name"] || "Walk-in") %></td>
+              <td><span class="badge badge-<%= h(o["status"]) %>"><%= h(o["status"]) %></span></td>
+              <td class="mono"><%= money(o["total"]) %></td>
+              <td class="right"><a class="link" href="/orders/<%= o["id"] %>">Open</a></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Low Stock Alerts</h2>
+        <p class="card-sub">Items at or below reorder level</p>
+      </div>
+      <a class="btn btn-ghost" href="/inventory">Inventory</a>
+    </div>
+    <% if low_stock.empty? %>
+      <div class="empty small">All stock levels look healthy.</div>
+    <% else %>
+      <table class="table">
+        <thead><tr><th>Item</th><th>On hand</th><th>Reorder at</th></tr></thead>
+        <tbody>
+          <% low_stock.each do |i| %>
+            <tr>
+              <td><%= h(i["name"]) %></td>
+              <td class="mono warn"><%= h(i["quantity"]) %> <%= h(i["unit"]) %></td>
+              <td class="mono muted"><%= h(i["reorder_level"]) %> <%= h(i["unit"]) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Quick Overview</h2>
+      <p class="card-sub">Key counts at a glance</p>
+    </div>
+  </div>
+  <div class="overview-pills">
+    <div class="pill"><span class="pill-num"><%= summary["menu_items"] %></span><span class="pill-label">Menu items</span></div>
+    <div class="pill"><span class="pill-num"><%= summary["total_customers"] %></span><span class="pill-label">Customers</span></div>
+    <div class="pill"><span class="pill-num"><%= summary["open_orders"] %></span><span class="pill-label">Open orders</span></div>
+    <div class="pill <%= 'pill-warn' if summary["low_stock"].to_i > 0 %>"><span class="pill-num"><%= summary["low_stock"] %></span><span class="pill-label">Low stock items</span></div>
+  </div>
+</div>

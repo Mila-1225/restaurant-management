@@ -1,0 +1,90 @@
+<div class="page-actions"><a class="btn btn-ghost" href="/reservations">← Back to Reservations</a></div>
+<div class="card narrow">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Edit Reservation</h2>
+      <p class="card-sub">Update booking details.</p>
+    </div>
+  </div>
+  <form method="post" action="/reservations/<%= r["id"] %>" class="form">
+    <div class="form-row">
+      <div class="field">
+        <label>Customer Phone</label>
+        <input type="text" name="customer_phone" id="customer_phone" maxlength="10" pattern="[0-9]{10}" title="Enter a 10-digit phone number" placeholder="10-digit number" value="<%= h(DB.get_first("SELECT phone FROM customers WHERE id=?", r["customer_id"])&.dig("phone")) if r["customer_id"] %>">
+        <div class="muted small" id="phone-hint" style="margin-top:6px;"></div>
+      </div>
+      <div class="field">
+        <label>Customer Name</label>
+        <input type="text" name="customer_name" id="customer_name" value="<%= h(r["customer_name"]) %>" placeholder="Customer name">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Table</label>
+        <select name="table_id">
+          <option value="">— Any / Unassigned —</option>
+          <% tables.each do |t| %>
+            <option value="<%= t["id"] %>" <%= 'selected' if r["table_id"].to_s == t["id"].to_s %>><%= h(t["name"]) %> (<%= t["seats"] %> seats)</option>
+          <% end %>
+        </select>
+      </div>
+      <div class="field">
+        <label>Party size</label>
+        <input type="number" name="party_size" min="1" value="<%= h(r["party_size"]) %>">
+      </div>
+    </div>
+    <div class="field">
+      <label>Date & Time *</label>
+      <input type="datetime-local" name="reserved_at" value="<%= h(r["reserved_at"].to_s.gsub(' ', 'T')[0,16]) %>" required>
+    </div>
+    <div class="field">
+      <label>Status</label>
+      <select name="status">
+        <% %w[booked seated completed cancelled].each do |s| %>
+          <option value="<%= s %>" <%= 'selected' if r["status"] == s %>><%= s %></option>
+        <% end %>
+      </select>
+    </div>
+    <div class="field">
+      <label>Notes</label>
+      <input type="text" name="notes" value="<%= h(r["notes"]) %>">
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="/reservations">Cancel</a>
+      <button class="btn btn-primary" type="submit">Save Changes</button>
+    </div>
+  </form>
+</div>
+
+
+<script>
+(function() {
+  var phone = document.getElementById('customer_phone');
+  var name = document.getElementById('customer_name');
+  var hint = document.getElementById('phone-hint');
+  if (!phone || !name) return;
+  var timer = null;
+  function lookup() {
+    var p = phone.value.trim();
+    if (p.length < 10) { if (hint) hint.textContent = ''; name.required = p.length > 0; return; }
+    if (hint) hint.textContent = 'Looking up customer...';
+    fetch('/api/customers/lookup?phone=' + encodeURIComponent(p))
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        if (data && data.found && data.customer) {
+          name.value = data.customer.name || '';
+          if (hint) hint.textContent = 'Existing customer found. Details will be reused (no duplicate).';
+        } else {
+          if (hint) hint.textContent = 'New number. Enter customer name to create/save.';
+        }
+        name.required = phone.value.trim().length > 0;
+      })
+      .catch(function(){ if (hint) hint.textContent = ''; });
+  }
+  phone.addEventListener('input', function() {
+    name.required = phone.value.trim().length > 0;
+    clearTimeout(timer);
+    timer = setTimeout(lookup, 250);
+  });
+})();
+</script>

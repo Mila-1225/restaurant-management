@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= h(@page_title) %> - RestoManager</title>
+  <link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">RM</div>
+        <div>
+          <div class="brand-name">RestoManager</div>
+          <div class="brand-sub">Restaurant control center</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a class="nav-link <%= 'active' if @active == 'dashboard' %>" href="/"><span class="nav-icon">⌂</span>Dashboard</a>
+        <a class="nav-link <%= 'active' if @active == 'orders' %>" href="/orders"><span class="nav-icon">▣</span>Orders</a>
+        <a class="nav-link <%= 'active' if @active == 'menu' %>" href="/menu"><span class="nav-icon">☰</span>Menu</a>
+        <a class="nav-link <%= 'active' if @active == 'tables' %>" href="/tables"><span class="nav-icon">▦</span>Tables</a>
+        <a class="nav-link <%= 'active' if @active == 'reservations' %>" href="/reservations"><span class="nav-icon">◷</span>Reservations</a>
+        <a class="nav-link <%= 'active' if @active == 'customers' %>" href="/customers"><span class="nav-icon">◉</span>Customers</a>
+        <a class="nav-link <%= 'active' if @active == 'staff' %>" href="/staff"><span class="nav-icon">◍</span>Staff</a>
+        <a class="nav-link <%= 'active' if @active == 'inventory' %>" href="/inventory"><span class="nav-icon">▤</span>Inventory</a>
+        <a class="nav-link <%= 'active' if @active == 'reports' %>" href="/reports"><span class="nav-icon">↗</span>Reports</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="sidebar-foot-label">Today</div>
+        <div class="sidebar-foot-date"><%= Time.now.strftime("%b %d, %Y") %></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="page-kicker">Restaurant Management</div>
+          <h1 class="page-title"><%= h(@page_title) %></h1>
+        </div>
+        <div class="topbar-right">
+          <a class="btn btn-primary" href="/orders/new">+ New Order</a>
+        </div>
+      </header>
+      <% if @flash && !@flash.to_s.strip.empty? %>
+        <div class="flash"><%= h(@flash) %></div>
+      <% end %>
+      <div class="content">
+        <%= content %>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

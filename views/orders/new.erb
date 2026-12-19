@@ -1,0 +1,58 @@
+<div class="page-actions"><a class="btn btn-ghost" href="/orders">← Back to Orders</a></div>
+<div class="card narrow">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">New Order</h2>
+      <p class="card-sub">Create an order, then add items.</p>
+    </div>
+  </div>
+  <form method="post" action="/orders" class="form">
+    <div class="form-row">
+      <div class="field">
+        <label>Order Type</label>
+        <select name="order_type">
+          <option value="dine_in">Dine-in</option>
+          <option value="takeaway">Takeaway</option>
+          <option value="delivery">Delivery</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Table</label>
+        <select name="table_id">
+          <option value="">— None —</option>
+          <% tables.each do |t| %>
+            <option value="<%= t["id"] %>"><%= h(t["name"]) %> (<%= h(t["status"]) %>, <%= t["seats"] %> seats)</option>
+          <% end %>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Customer</label>
+        <select name="customer_id">
+          <option value="">Walk-in / Unassigned</option>
+          <% customers.each do |c| %>
+            <option value="<%= c["id"] %>"><%= h(c["name"]) %></option>
+          <% end %>
+        </select>
+      </div>
+      <div class="field">
+        <label>Staff</label>
+        <select name="staff_id">
+          <option value="">— Unassigned —</option>
+          <% staff.each do |s| %>
+            <option value="<%= s["id"] %>"><%= h(s["name"]) %> (<%= h(s["role"]) %>)</option>
+          <% end %>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Notes</label>
+      <textarea name="notes" rows="2" placeholder="Special instructions..."></textarea>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="/orders">Cancel</a>
+      <button class="btn btn-primary" type="submit">Create Order</button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,64 @@
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Customers</h2>
+        <p class="card-sub">Guest directory and contact details</p>
+      </div>
+    </div>
+    <% if customers.empty? %>
+      <div class="empty small">No customers yet.</div>
+    <% else %>
+      <table class="table">
+        <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th class="right">Actions</th></tr></thead>
+        <tbody>
+          <% customers.each do |c| %>
+            <tr>
+              <td class="strong"><%= h(c["name"]) %></td>
+              <td class="muted"><%= h(c["phone"]) %></td>
+              <td class="muted"><%= h(c["email"]) %></td>
+              <td class="right actions">
+                <a class="btn btn-xs btn-ghost" href="/customers/<%= c["id"] %>/edit">Edit</a>
+                <form method="post" action="/customers/<%= c["id"] %>/delete" class="inline" onsubmit="return confirm('Delete this customer?')">
+                  <button class="btn btn-xs btn-danger" type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Add Customer</h2>
+        <p class="card-sub">Save a guest for orders and reservations</p>
+      </div>
+    </div>
+    <form method="post" action="/customers" class="form">
+      <div class="field">
+        <label>Name *</label>
+        <input type="text" name="name" required>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Phone</label>
+          <input type="text" name="phone" maxlength="10" pattern="[0-9]{10}" title="Enter a 10-digit phone number">
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" name="email">
+        </div>
+      </div>
+      <div class="field">
+        <label>Notes</label>
+        <textarea name="notes" rows="3"></textarea>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Add Customer</button>
+      </div>
+    </form>
+  </div>
+</div>

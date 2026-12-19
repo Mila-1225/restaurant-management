@@ -1,0 +1,214 @@
+<div class="page-actions">
+  <a class="btn btn-ghost" href="/orders">← Back to Orders</a>
+  <div class="row-gap">
+    <form method="post" action="/orders/<%= order["id"] %>/status" class="inline row-gap">
+      <select name="status" class="select-sm">
+        <% %w[open preparing served paid cancelled].each do |s| %>
+          <option value="<%= s %>" <%= 'selected' if order["status"] == s %>><%= s %></option>
+        <% end %>
+      </select>
+      <button class="btn btn-ghost" type="submit">Update Status</button>
+    </form>
+  </div>
+</div>
+
+<div class="order-header card">
+  <div class="order-header-left">
+    <div class="order-id">Order #<%= order["id"] %></div>
+    <div class="order-meta">
+      <span class="badge badge-<%= h(order["status"]) %>"><%= h(order["status"]) %></span>
+      <span class="muted"><%= h(order["order_type"].to_s.gsub('_',' ')) %></span>
+      <span class="muted">•</span>
+      <span class="muted">Table: <strong><%= h(order["table_name"] || "—") %></strong></span>
+      <span class="muted">•</span>
+      <span class="muted">Customer: <strong><%= h(order["customer_name"] || "Walk-in") %></strong></span>
+      <span class="muted">•</span>
+      <span class="muted">Staff: <strong><%= h(order["staff_name"] || "—") %></strong></span>
+    </div>
+    <div class="muted small">Created: <%= h(order["created_at"]) %> <% if order["closed_at"] %> · Closed: <%= h(order["closed_at"]) %><% end %></div>
+  </div>
+  <div class="order-total-box">
+    <div class="order-total-label">Total</div>
+    <div class="order-total-value"><%= money(order["total"]) %></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Order Items</h2>
+        <p class="card-sub">Add menu items to this order</p>
+      </div>
+    </div>
+
+    <form method="post" action="/orders/<%= order["id"] %>/items" class="add-item-bar">
+      <select name="menu_item_id" required class="grow">
+        <option value="">Select menu item...</option>
+        <% menu_items.each do |mi| %>
+          <option value="<%= mi["id"] %>"><%= h(mi["name"]) %> — <%= money(mi["price"]) %> (<%= h(mi["category_name"] || "Uncategorized") %>)</option>
+        <% end %>
+      </select>
+      <input type="number" name="quantity" min="1" value="1" class="qty-input">
+      <input type="text" name="notes" placeholder="Note (optional)" class="note-input">
+      <button class="btn btn-primary" type="submit">Add</button>
+    </form>
+
+    <% if items.empty? %>
+      <div class="empty small">No items added yet.</div>
+    <% else %>
+      <table class="table">
+        <thead><tr><th>Item</th><th>Price</th><th>Qty</th><th>Line Total</th><th></th></tr></thead>
+        <tbody>
+          <% items.each do |it| %>
+            <tr>
+              <td>
+                <div class="strong"><%= h(it["name"]) %></div>
+                <% if it["notes"] && !it["notes"].to_s.strip.empty? %><div class="muted small"><%= h(it["notes"]) %></div><% end %>
+              </td>
+              <td class="mono"><%= money(it["price"]) %></td>
+              <td class="mono"><%= h(it["quantity"]) %></td>
+              <td class="mono"><%= money(it["line_total"]) %></td>
+              <td class="right">
+                <form method="post" action="/orders/<%= order["id"] %>/items/<%= it["id"] %>/delete" class="inline" onsubmit="return confirm('Remove this item?')">
+                  <button class="btn btn-xs btn-danger" type="submit">Remove</button>
+                </form>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+
+    <div class="totals">
+      <div class="totals-row"><span>Subtotal</span><span class="mono"><%= money(order["subtotal"]) %></span></div>
+      <div class="totals-row">
+        <span>Discount</span>
+        <span>
+          <form method="post" action="/orders/<%= order["id"] %>/discount" class="inline row-gap">
+            <input type="number" step="0.01" min="0" name="discount" value="<%= h(order["discount"]) %>" class="discount-input">
+            <button class="btn btn-xs btn-ghost" type="submit">Apply</button>
+          </form>
+        </span>
+      </div>
+      <div class="totals-row"><span>Tax (5%)</span><span class="mono"><%= money(order["tax"]) %></span></div>
+      <div class="totals-row totals-grand"><span>Total</span><span class="mono"><%= money(order["total"]) %></span></div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Payment</h2>
+          <p class="card-sub">Record payments for this order</p>
+        </div>
+      </div>
+      <div class="pay-summary">
+        <div><span class="muted">Total</span><div class="mono strong"><%= money(order["total"]) %></div></div>
+        <div><span class="muted">Paid</span><div class="mono strong paid-amt"><%= money(paid) %></div></div>
+        <div><span class="muted">Balance</span><div class="mono strong <%= (order["total"].to_f - paid) > 0.01 ? 'balance-due' : 'balance-ok' %>"><%= money([order["total"].to_f - paid, 0].max) %></div></div>
+      </div>
+      <form method="post" action="/orders/<%= order["id"] %>/pay" class="form">
+        <div class="form-row">
+          <div class="field">
+            <label>Amount</label>
+            <input type="number" step="0.01" min="0.01" name="amount" value="<%= format('%.2f', [order["total"].to_f - paid, 0].max) %>" required>
+          </div>
+          <div class="field">
+            <label>Method</label>
+            <select name="method">
+              <option value="cash">Cash</option>
+              <option value="card">Card</option>
+              <option value="upi">UPI</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Reference (optional)</label>
+          <input type="text" name="reference" placeholder="Transaction ref">
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Record Payment</button>
+        </div>
+      </form>
+      <% if !payments.empty? %>
+        <div class="payments-list">
+          <div class="muted small" style="margin-bottom:8px;">Payment history</div>
+          <% payments.each do |p| %>
+            <div class="payment-row">
+              <span class="mono"><%= money(p["amount"]) %></span>
+              <span class="badge badge-role"><%= h(p["method"]) %></span>
+              <span class="muted small"><%= h(p["paid_at"]) %></span>
+              <span class="muted small"><%= h(p["reference"]) %></span>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Order Details</h2>
+          <p class="card-sub">Update assignment and notes</p>
+        </div>
+      </div>
+      <form method="post" action="/orders/<%= order["id"] %>" class="form">
+        <div class="form-row">
+          <div class="field">
+            <label>Type</label>
+            <select name="order_type">
+              <% %w[dine_in takeaway delivery].each do |t| %>
+                <option value="<%= t %>" <%= 'selected' if order["order_type"] == t %>><%= t.gsub('_',' ') %></option>
+              <% end %>
+            </select>
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select name="status">
+              <% %w[open preparing served paid cancelled].each do |s| %>
+                <option value="<%= s %>" <%= 'selected' if order["status"] == s %>><%= s %></option>
+              <% end %>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Table</label>
+          <select name="table_id">
+            <option value="">— None —</option>
+            <% tables.each do |t| %>
+              <option value="<%= t["id"] %>" <%= 'selected' if order["table_id"].to_s == t["id"].to_s %>><%= h(t["name"]) %> (<%= h(t["status"]) %>)</option>
+            <% end %>
+          </select>
+        </div>
+        <div class="field">
+          <label>Customer</label>
+          <select name="customer_id">
+            <option value="">Walk-in / Unassigned</option>
+            <% customers.each do |c| %>
+              <option value="<%= c["id"] %>" <%= 'selected' if order["customer_id"].to_s == c["id"].to_s %>><%= h(c["name"]) %></option>
+            <% end %>
+          </select>
+        </div>
+        <div class="field">
+          <label>Staff</label>
+          <select name="staff_id">
+            <option value="">— Unassigned —</option>
+            <% staff.each do |s| %>
+              <option value="<%= s["id"] %>" <%= 'selected' if order["staff_id"].to_s == s["id"].to_s %>><%= h(s["name"]) %> (<%= h(s["role"]) %>)</option>
+            <% end %>
+          </select>
+        </div>
+        <div class="field">
+          <label>Notes</label>
+          <textarea name="notes" rows="2"><%= h(order["notes"]) %></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Save Details</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

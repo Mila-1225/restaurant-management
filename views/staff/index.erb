@@ -1,0 +1,68 @@
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Staff</h2>
+        <p class="card-sub">Team members and roles</p>
+      </div>
+    </div>
+    <% if staff.empty? %>
+      <div class="empty small">No staff members yet.</div>
+    <% else %>
+      <table class="table">
+        <thead><tr><th>Name</th><th>Role</th><th>Phone</th><th>Status</th><th class="right">Actions</th></tr></thead>
+        <tbody>
+          <% staff.each do |s| %>
+            <tr>
+              <td class="strong"><%= h(s["name"]) %></td>
+              <td><span class="badge badge-role"><%= h(s["role"]) %></span></td>
+              <td class="muted"><%= h(s["phone"]) %></td>
+              <td><span class="badge <%= s["active"].to_i == 1 ? 'badge-available' : 'badge-unavailable' %>"><%= s["active"].to_i == 1 ? 'active' : 'inactive' %></span></td>
+              <td class="right actions">
+                <a class="btn btn-xs btn-ghost" href="/staff/<%= s["id"] %>/edit">Edit</a>
+                <form method="post" action="/staff/<%= s["id"] %>/delete" class="inline" onsubmit="return confirm('Remove this staff member?')">
+                  <button class="btn btn-xs btn-danger" type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Add Staff Member</h2>
+        <p class="card-sub">Register a team member</p>
+      </div>
+    </div>
+    <form method="post" action="/staff" class="form">
+      <div class="field">
+        <label>Name *</label>
+        <input type="text" name="name" required>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Role</label>
+          <select name="role">
+            <% %w[manager server chef cashier host].each do |r| %>
+              <option value="<%= r %>"><%= r %></option>
+            <% end %>
+          </select>
+        </div>
+        <div class="field">
+          <label>Phone</label>
+          <input type="text" name="phone" maxlength="10" pattern="[0-9]{10}" title="Enter a 10-digit phone number">
+        </div>
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" checked onchange="this.nextElementSibling.value=this.checked?'1':'0'"><input type="hidden" name="active" value="1"> Active</label>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Add Staff</button>
+      </div>
+    </form>
+  </div>
+</div>

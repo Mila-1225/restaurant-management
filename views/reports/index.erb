@@ -1,0 +1,79 @@
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Total Revenue</div>
+    <div class="stat-value"><%= money(summary["total_revenue"]) %></div>
+    <div class="stat-meta">All paid orders</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Revenue Today</div>
+    <div class="stat-value"><%= money(summary["revenue_today"]) %></div>
+    <div class="stat-meta"><%= summary["orders_today"] %> orders today</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Open Orders</div>
+    <div class="stat-value"><%= summary["open_orders"] %></div>
+    <div class="stat-meta">In progress now</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Low Stock</div>
+    <div class="stat-value <%= 'warn' if summary["low_stock"].to_i > 0 %>"><%= summary["low_stock"] %></div>
+    <div class="stat-meta">Items need reorder</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Sales (Last 14 Days)</h2>
+        <p class="card-sub">Daily paid revenue and order count</p>
+      </div>
+    </div>
+    <% if sales.empty? %>
+      <div class="empty small">No sales data in this period.</div>
+    <% else %>
+      <table class="table">
+        <thead><tr><th>Date</th><th>Orders</th><th>Revenue</th><th class="bar-col">Volume</th></tr></thead>
+        <tbody>
+          <% max_rev = [sales.map { |r| r["revenue"].to_f }.max.to_f, 1.0].max %>
+          <% sales.each do |r| %>
+            <% pct = ((r["revenue"].to_f / max_rev) * 100).round %>
+            <tr>
+              <td class="mono"><%= h(r["day"]) %></td>
+              <td class="mono"><%= h(r["orders"]) %></td>
+              <td class="mono"><%= money(r["revenue"]) %></td>
+              <td class="bar-col">
+                <div class="bar-track"><div class="bar-fill" style="width:<%= pct %>%"></div></div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Top Selling Items</h2>
+        <p class="card-sub">By quantity sold (all time)</p>
+      </div>
+    </div>
+    <% if top.empty? %>
+      <div class="empty small">No item sales yet.</div>
+    <% else %>
+      <table class="table">
+        <thead><tr><th>Item</th><th>Qty Sold</th><th>Revenue</th></tr></thead>
+        <tbody>
+          <% top.each do |t| %>
+            <tr>
+              <td class="strong"><%= h(t["name"]) %></td>
+              <td class="mono"><%= h(t["qty"]) %></td>
+              <td class="mono"><%= money(t["revenue"]) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,194 @@
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Reservations</h2>
+        <p class="card-sub">Upcoming and past bookings</p>
+      </div>
+    </div>
+    <% if reservations.empty? %>
+      <div class="empty small">No reservations yet.</div>
+    <% else %>
+      <table class="table">
+        <thead><tr><th>When</th><th>Customer</th><th>Table</th><th>Party</th><th>Status</th><th class="right">Actions</th></tr></thead>
+        <tbody>
+          <% reservations.each do |r| %>
+            <tr>
+              <td class="mono"><%= h(r["reserved_at"]) %></td>
+              <td><%= h(r["customer_name"] || "—") %></td>
+              <td><%= h(r["table_name"] || "—") %></td>
+              <td class="mono"><%= h(r["party_size"]) %></td>
+              <td>
+                <form method="post" action="/reservations/<%= r["id"] %>/status" class="inline">
+                  <select name="status" class="select-sm" onchange="this.form.submit()">
+                    <% %w[booked seated completed cancelled].each do |s| %>
+                      <option value="<%= s %>" <%= 'selected' if r["status"] == s %>><%= s %></option>
+                    <% end %>
+                  </select>
+                </form>
+              </td>
+              <td class="right actions">
+                <a class="btn btn-xs btn-ghost" href="/reservations/<%= r["id"] %>/edit">Edit</a>
+                <form method="post" action="/reservations/<%= r["id"] %>/delete" class="inline" onsubmit="return confirm('Delete this reservation?')">
+                  <button class="btn btn-xs btn-danger" type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">New Reservation</h2>
+        <p class="card-sub">Book a table for a guest</p>
+      </div>
+    </div>
+
+    <div style="padding:0 22px 18px; border-bottom:1px solid var(--line-light); margin-bottom:16px;">
+      <form method="get" action="/reservations" class="form" style="padding:0;">
+        <div class="field" style="margin-bottom:0;">
+          <label>Check Table Availability (Date & Time)</label>
+          <div class="row-gap" style="flex-wrap:wrap;">
+            <input type="datetime-local" name="at" id="check_at" value="<%= h(check_at.to_s) %>">
+            <button class="btn btn-ghost" type="submit">Check Availability</button>
+          </div>
+        </div>
+      </form>
+      <% if check_at && !check_at.to_s.strip.empty? %>
+        <div style="margin-top:14px;">
+          <div class="strong" style="margin-bottom:8px;">Availability for <%= h(check_at) %></div>
+          <div class="row-gap" style="flex-wrap:wrap; gap:10px;">
+            <% (availability ? availability[:available] : []).each do |t| %>
+              <span class="badge badge-available"><%= h(t["name"]) %> ( <%= h(t["seats"]) %> seats )</span>
+            <% end %>
+            <% (availability ? availability[:reserved] : []).each do |t| %>
+              <span class="badge badge-cancelled"><%= h(t["name"]) %> (booked)</span>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+      <div id="availability-live" class="muted small" style="margin-top:10px;"></div>
+    </div>
+
+    <form method="post" action="/reservations" class="form">
+      <div class="form-row">
+        <div class="field">
+          <label>Customer Phone</label>
+          <input type="text" name="customer_phone" id="customer_phone" maxlength="10" pattern="[0-9]{10}" title="Enter a 10-digit phone number" placeholder="10-digit number">
+          <div class="muted small" id="phone-hint" style="margin-top:6px;"></div>
+        </div>
+        <div class="field">
+          <label>Customer Name</label>
+          <input type="text" name="customer_name" id="customer_name" placeholder="Customer name">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Table</label>
+          <select name="table_id" id="table_id">
+            <option value="">— Any / Unassigned —</option>
+            <% tables.each do |t| %>
+              <option value="<%= t["id"] %>" data-name="<%= h(t["name"]) %>" data-seats="<%= h(t["seats"]) %>"><%= h(t["name"]) %> (<%= t["seats"] %> seats) - <%= h(t["status"]) %></option>
+            <% end %>
+          </select>
+          <div class="muted small" id="table-hint" style="margin-top:6px;"></div>
+        </div>
+        <div class="field">
+          <label>Party size</label>
+          <input type="number" name="party_size" min="1" value="2">
+        </div>
+      </div>
+      <div class="field">
+        <label>Date & Time *</label>
+        <input type="datetime-local" name="reserved_at" id="reserved_at" value="<%= h(check_at.to_s) %>" required>
+      </div>
+      <div class="field">
+        <label>Notes</label>
+        <input type="text" name="notes" placeholder="Occasion, requests, etc.">
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Create Reservation</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function() {
+  var phone = document.getElementById('customer_phone');
+  var name = document.getElementById('customer_name');
+  var hint = document.getElementById('phone-hint');
+  if (phone && name) {
+    var timer = null;
+    function lookup() {
+      var p = phone.value.trim();
+      if (p.length < 10) { if (hint) hint.textContent = ''; name.required = p.length > 0; return; }
+      if (hint) hint.textContent = 'Looking up customer...';
+      fetch('/api/customers/lookup?phone=' + encodeURIComponent(p))
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+          if (data && data.found && data.customer) {
+            name.value = data.customer.name || '';
+            if (hint) hint.textContent = 'Existing customer found. Details will be reused (no duplicate).';
+          } else {
+            if (hint) hint.textContent = 'New number. Enter customer name to create/save.';
+          }
+          name.required = phone.value.trim().length > 0;
+        })
+        .catch(function(){ if (hint) hint.textContent = ''; });
+    }
+    phone.addEventListener('input', function() {
+      name.required = phone.value.trim().length > 0;
+      clearTimeout(timer);
+      timer = setTimeout(lookup, 250);
+    });
+  }
+
+  var reservedAt = document.getElementById('reserved_at');
+  var tableSel = document.getElementById('table_id');
+  var live = document.getElementById('availability-live');
+  var tableHint = document.getElementById('table-hint');
+  var t2 = null;
+  function refreshAvailability() {
+    if (!reservedAt || !tableSel) return;
+    var at = reservedAt.value;
+    if (!at) { if (live) live.textContent = ''; return; }
+    if (live) live.textContent = 'Checking table availability...';
+    fetch('/api/tables/availability?at=' + encodeURIComponent(at))
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        var available = (data && data.available) || [];
+        var reserved = (data && data.reserved) || [];
+        var availIds = {};
+        available.forEach(function(t){ availIds[String(t.id)] = true; });
+        var opts = tableSel.querySelectorAll('option');
+        opts.forEach(function(opt){
+          if (!opt.value) return;
+          var id = String(opt.value);
+          var base = (opt.getAttribute('data-name') || 'Table') + ' (' + (opt.getAttribute('data-seats') || '') + ' seats)';
+          if (availIds[id]) {
+            opt.disabled = false;
+            opt.textContent = base + ' - available';
+          } else {
+            opt.disabled = true;
+            opt.textContent = base + ' - booked at this time';
+          }
+        });
+        if (tableSel.value && tableSel.options[tableSel.selectedIndex] && tableSel.options[tableSel.selectedIndex].disabled) {
+          tableSel.value = '';
+        }
+        if (live) live.textContent = 'Available: ' + available.length + ' | Booked at this time: ' + reserved.length;
+        if (tableHint) tableHint.textContent = 'Tables are blocked from 20 minutes before booking until 2 hours after booking time.';
+      })
+      .catch(function(){ if (live) live.textContent = 'Could not check availability.'; });
+  }
+  if (reservedAt) {
+    reservedAt.addEventListener('change', refreshAvailability);
+    if (reservedAt.value) refreshAvailability();
+  }
+})();
+</script>

@@ -1,0 +1,91 @@
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Inventory</h2>
+        <p class="card-sub">Track stock levels and reorder points</p>
+      </div>
+    </div>
+    <% if items.empty? %>
+      <div class="empty small">No inventory items yet.</div>
+    <% else %>
+      <table class="table">
+        <thead><tr><th>Item</th><th>On hand</th><th>Reorder at</th><th>Supplier</th><th class="right">Actions</th></tr></thead>
+        <tbody>
+          <% items.each do |i| %>
+            <% low = i["quantity"].to_f <= i["reorder_level"].to_f %>
+            <tr class="<%= 'row-warn' if low %>">
+              <td>
+                <div class="strong"><%= h(i["name"]) %></div>
+                <% if low %><div class="warn small">Low stock</div><% end %>
+              </td>
+              <td class="mono"><%= h(i["quantity"]) %> <span class="muted"><%= h(i["unit"]) %></span></td>
+              <td class="mono muted"><%= h(i["reorder_level"]) %> <%= h(i["unit"]) %></td>
+              <td class="muted"><%= h(i["supplier"]) %></td>
+              <td class="right actions">
+                <form method="post" action="/inventory/<%= i["id"] %>/adjust" class="inline row-gap">
+                  <input type="number" step="any" name="delta" value="1" class="qty-input">
+                  <button class="btn btn-xs btn-ghost" type="submit">+/-</button>
+                </form>
+                <details class="inline-details">
+                  <summary class="btn btn-xs btn-ghost">Edit</summary>
+                  <div class="inline-edit">
+                    <form method="post" action="/inventory/<%= i["id"] %>" class="form compact">
+                      <input type="text" name="name" value="<%= h(i["name"]) %>" required>
+                      <input type="text" name="unit" value="<%= h(i["unit"]) %>" style="width:70px">
+                      <input type="number" step="any" name="quantity" value="<%= h(i["quantity"]) %>" style="width:90px">
+                      <input type="number" step="any" name="reorder_level" value="<%= h(i["reorder_level"]) %>" style="width:90px">
+                      <input type="text" name="supplier" value="<%= h(i["supplier"]) %>" placeholder="Supplier">
+                      <button class="btn btn-xs btn-primary" type="submit">Save</button>
+                    </form>
+                  </div>
+                </details>
+                <form method="post" action="/inventory/<%= i["id"] %>/delete" class="inline" onsubmit="return confirm('Delete this item?')">
+                  <button class="btn btn-xs btn-danger" type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Add Inventory Item</h2>
+        <p class="card-sub">Track a new ingredient or supply</p>
+      </div>
+    </div>
+    <form method="post" action="/inventory" class="form">
+      <div class="field">
+        <label>Name *</label>
+        <input type="text" name="name" required placeholder="e.g. Tomatoes">
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Unit</label>
+          <input type="text" name="unit" value="pcs" placeholder="kg, L, pcs">
+        </div>
+        <div class="field">
+          <label>Quantity</label>
+          <input type="number" step="any" name="quantity" value="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Reorder level</label>
+          <input type="number" step="any" name="reorder_level" value="0">
+        </div>
+        <div class="field">
+          <label>Supplier</label>
+          <input type="text" name="supplier" placeholder="Supplier name">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Add Item</button>
+      </div>
+    </form>
+  </div>
+</div>

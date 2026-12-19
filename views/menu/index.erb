@@ -1,0 +1,49 @@
+<div class="page-actions">
+  <div></div>
+  <div class="row-gap">
+    <a class="btn btn-ghost" href="/categories">Manage Categories</a>
+    <a class="btn btn-primary" href="/menu/new">+ Add Item</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Menu Items</h2>
+      <p class="card-sub"><%= items.size %> items across <%= categories.size %> categories</p>
+    </div>
+  </div>
+  <% if items.empty? %>
+    <div class="empty">No menu items yet. <a href="/menu/new">Add your first item</a>.</div>
+  <% else %>
+    <table class="table">
+      <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Status</th><th>Description</th><th class="right">Actions</th></tr></thead>
+      <tbody>
+        <% items.each do |item| %>
+          <tr>
+            <td class="strong"><%= h(item["name"]) %></td>
+            <td><span class="muted"><%= h(item["category_name"] || "Uncategorized") %></span></td>
+            <td class="mono"><%= money(item["price"]) %></td>
+            <td>
+              <% if item["available"].to_i == 1 %>
+                <span class="badge badge-available">available</span>
+              <% else %>
+                <span class="badge badge-unavailable">unavailable</span>
+              <% end %>
+            </td>
+            <td class="muted truncate"><%= h(item["description"]) %></td>
+            <td class="right actions">
+              <form method="post" action="/menu/<%= item["id"] %>/toggle" class="inline">
+                <button class="btn btn-xs btn-ghost" type="submit"><%= item["available"].to_i == 1 ? "Disable" : "Enable" %></button>
+              </form>
+              <a class="btn btn-xs btn-ghost" href="/menu/<%= item["id"] %>/edit">Edit</a>
+              <form method="post" action="/menu/<%= item["id"] %>/delete" class="inline" onsubmit="return confirm('Delete this menu item?')">
+                <button class="btn btn-xs btn-danger" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>
